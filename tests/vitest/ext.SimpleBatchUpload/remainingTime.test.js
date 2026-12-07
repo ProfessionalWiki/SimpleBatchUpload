@@ -2,6 +2,7 @@ const {
 	estimateRemainingMs,
 	describeRemaining
 } = require( '../../../res/ext.SimpleBatchUpload/remainingTime.js' );
+const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 const PACED = { waitMs: 10000, intervalMs: 5000 };
 
@@ -27,6 +28,12 @@ describe( 'estimateRemainingMs', () => {
 describe( 'describeRemaining', () => {
 	it( 'rounds up to whole minutes rather than inventing precision', () => {
 		expect( describeRemaining( 61000 ) ).toBe( 'simplebatchupload-estimate-minutes(2)' );
+	} );
+
+	it( 'writes the minutes as the wiki\'s language does', () => {
+		writeNumbersInPersian();
+
+		expect( describeRemaining( 61000 ) ).toBe( 'simplebatchupload-estimate-minutes(۲)' );
 	} );
 
 	it( 'says less than a minute rather than counting seconds down', () => {

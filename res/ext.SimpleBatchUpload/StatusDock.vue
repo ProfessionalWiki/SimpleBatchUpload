@@ -70,6 +70,7 @@
 const { defineComponent, computed, nextTick, ref, watch } = require( 'vue' );
 const { CdxButton, CdxIcon } = require( './codex.js' );
 const icons = require( './icons.json' );
+const { countMessage } = require( './countMessage.js' );
 
 // Pause appears under the pointer that has just pressed Upload, so the second
 // click of a double click lands on it. A press this soon after the button
@@ -97,20 +98,20 @@ module.exports = exports = defineComponent( {
 		const onHold = computed( () => props.counts.held + props.counts.clash );
 
 		const bandParts = computed( () => {
-			const parts = [ mw.msg( 'simplebatchupload-dock-on-hold', onHold.value ) ];
+			const parts = [ countMessage( 'simplebatchupload-dock-on-hold', onHold.value ) ];
 
 			// Only when both kinds are waiting: where every file on hold
 			// shares a name, saying so twice says nothing.
 			if ( props.counts.clash && props.counts.held ) {
-				parts.push( mw.msg( 'simplebatchupload-dock-overwriting', props.counts.clash ) );
+				parts.push( countMessage( 'simplebatchupload-dock-overwriting', props.counts.clash ) );
 			}
 
 			return parts;
 		} );
 
 		const filterLabel = computed( () => ( props.filtered ?
-			mw.msg( 'simplebatchupload-dock-show-all', props.counts.total ) :
-			mw.msg( 'simplebatchupload-dock-show-on-hold', onHold.value )
+			countMessage( 'simplebatchupload-dock-show-all', props.counts.total ) :
+			countMessage( 'simplebatchupload-dock-show-on-hold', onHold.value )
 		) );
 
 		// Files on hold are not counted: a batch gets no closer to finished
@@ -134,9 +135,9 @@ module.exports = exports = defineComponent( {
 				tally( parts, 'simplebatchupload-dock-failed', props.counts.failed );
 				tally( parts, 'simplebatchupload-dock-skipped', props.counts.skipped );
 			} else if ( props.phase === 'pausing' ) {
-				parts.push( mw.msg( 'simplebatchupload-dock-pausing', props.counts.uploading ) );
+				parts.push( countMessage( 'simplebatchupload-dock-pausing', props.counts.uploading ) );
 			} else {
-				parts.push( mw.msg(
+				parts.push( countMessage(
 					'simplebatchupload-dock-uploading', settled.value, sending.value
 				) );
 			}
@@ -155,7 +156,7 @@ module.exports = exports = defineComponent( {
 		// * simplebatchupload-dock-skipped
 		function tally( parts, message, count ) {
 			if ( count ) {
-				parts.push( mw.msg( message, count ) );
+				parts.push( countMessage( message, count ) );
 			}
 		}
 

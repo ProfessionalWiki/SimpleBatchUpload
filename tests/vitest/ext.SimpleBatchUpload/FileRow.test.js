@@ -2,6 +2,7 @@
 
 const { mount } = require( '@vue/test-utils' );
 const icons = require( '../mocks/icons.json' );
+const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 let FileRow;
 
@@ -319,6 +320,13 @@ describe( 'FileRow', () => {
 		it( 'counts a file within its clash group', () => {
 			expect( metaParts( row( { status: 'clash', position: 2, outOf: 3 } ) ) )
 				.toEqual( [ 'simplebatchupload-row-nth-of(2|3)' ] );
+		} );
+
+		it( 'writes the position as the wiki\'s language does', () => {
+			writeNumbersInPersian();
+
+			expect( metaParts( row( { status: 'clash', position: 2, outOf: 3 } ) ) )
+				.toEqual( [ 'simplebatchupload-row-nth-of(۲|۳)' ] );
 		} );
 
 		it( 'keeps quiet about a position when the name is only used once', () => {

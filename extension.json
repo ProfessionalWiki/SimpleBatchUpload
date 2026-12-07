@@ -80,6 +80,7 @@
 				"UploadPanel.vue",
 				"batch.js",
 				"batchLimit.js",
+				"countMessage.js",
 				"fileSize.js",
 				"folderDrop.js",
 				"missedDrop.js",

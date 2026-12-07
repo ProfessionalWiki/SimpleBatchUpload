@@ -8,6 +8,8 @@
  * can grow if the wiki refuses again, hence "about" and whole minutes.
  */
 
+const { countMessage } = require( './countMessage.js' );
+
 const MS_PER_MINUTE = 60000;
 
 /**
@@ -44,7 +46,7 @@ function describeRemaining( ms ) {
 	// Rounded up because the figure excludes transfer time and so is already an
 	// underestimate; ceil keeps it an upper bound. Whole minutes also keep the
 	// live region quiet: the text changes once a minute, not on every refresh.
-	return mw.msg(
+	return countMessage(
 		'simplebatchupload-estimate-minutes',
 		Math.ceil( ms / MS_PER_MINUTE )
 	);

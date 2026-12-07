@@ -322,6 +322,7 @@ const FileRow = require( './FileRow.vue' );
 const ListItem = require( './ListItem.vue' );
 const StatusDock = require( './StatusDock.vue' );
 const { groupNameClashes } = require( './nameClash.js' );
+const { countMessage } = require( './countMessage.js' );
 const { collectDroppedEntries, readEntryTree } = require( './folderDrop.js' );
 
 /**
@@ -553,7 +554,7 @@ module.exports = exports = defineComponent( {
 				listed.push( {
 					name: 'clash',
 					rows: clashRows,
-					heading: mw.msg( 'simplebatchupload-group-clash', clashes.length ),
+					heading: countMessage( 'simplebatchupload-group-clash', clashes.length ),
 					action: mw.msg( 'simplebatchupload-group-skip-all' ),
 					act: () => props.batch.skipFiles( clashRows.map( ( row ) => row.id ) )
 				} );
@@ -563,8 +564,8 @@ module.exports = exports = defineComponent( {
 				listed.push( {
 					name: 'held',
 					rows: held,
-					heading: mw.msg( 'simplebatchupload-group-held', held.length ),
-					action: mw.msg( 'simplebatchupload-group-replace-all', held.length ),
+					heading: countMessage( 'simplebatchupload-group-held', held.length ),
+					action: countMessage( 'simplebatchupload-group-replace-all', held.length ),
 					act: () => props.batch.replaceFiles( held.map( ( row ) => row.id ) )
 				} );
 			}
@@ -703,7 +704,7 @@ module.exports = exports = defineComponent( {
 			// sets a limit at all.
 			capacityLabel: computed( () => (
 				empty.value && props.batch.room < Infinity ?
-					mw.msg( 'simplebatchupload-add-capacity', props.batch.room ) :
+					countMessage( 'simplebatchupload-add-capacity', props.batch.room ) :
 					''
 			) ),
 
@@ -722,7 +723,7 @@ module.exports = exports = defineComponent( {
 			textLinesLabel: computed( () => {
 				const lines = textPreview.value.split( '\n' ).length;
 
-				return lines > 1 ? mw.msg( 'simplebatchupload-details-lines', lines ) : '';
+				return lines > 1 ? countMessage( 'simplebatchupload-details-lines', lines ) : '';
 			} ),
 
 			// An empty Find adds Replace with to the start of every name.
@@ -746,7 +747,7 @@ module.exports = exports = defineComponent( {
 
 				return matchesNothing.value ?
 					mw.msg( 'simplebatchupload-rename-matches-nothing' ) :
-					mw.msg( 'simplebatchupload-rename-count', count.changed, count.of );
+					countMessage( 'simplebatchupload-rename-count', count.changed, count.of );
 			} ),
 
 			// Narrowing a list to all of it would change nothing; the way back
@@ -757,8 +758,8 @@ module.exports = exports = defineComponent( {
 			) ),
 
 			renamedFilterLabel: computed( () => ( filter.value === 'renamed' ?
-				mw.msg( 'simplebatchupload-dock-show-all', props.batch.rows.length ) :
-				mw.msg( 'simplebatchupload-rename-show-only', props.batch.renameCount.changed )
+				countMessage( 'simplebatchupload-dock-show-all', props.batch.rows.length ) :
+				countMessage( 'simplebatchupload-rename-show-only', props.batch.renameCount.changed )
 			) ),
 
 			// Said while the batch is not running -- as files arrive, and once it
@@ -776,7 +777,7 @@ module.exports = exports = defineComponent( {
 
 				function say( message, count ) {
 					if ( count ) {
-						said.push( mw.msg( message, count ) );
+						said.push( countMessage( message, count ) );
 					}
 				}
 
@@ -802,11 +803,11 @@ module.exports = exports = defineComponent( {
 			// dropped tree cannot, so it says what the batch holds instead.
 			turnedAwayLabel: computed( () => {
 				if ( droppedTooMany.value ) {
-					return mw.msg( 'simplebatchupload-drop-truncated', props.batch.maxFiles );
+					return countMessage( 'simplebatchupload-drop-truncated', props.batch.maxFiles );
 				}
 
 				if ( props.batch.state.turnedAway ) {
-					return mw.msg(
+					return countMessage(
 						'simplebatchupload-max-files-reached',
 						props.batch.state.admitted,
 						props.batch.state.admitted + props.batch.state.turnedAway
