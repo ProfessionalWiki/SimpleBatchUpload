@@ -1,0 +1,31 @@
+{
+	"@metadata": {
+		"authors": [
+			"Beta16"
+		]
+	},
+	"simplebatchupload-action-replace": "Sostituisci",
+	"simplebatchupload-action-skip-file": "Salta $1",
+	"simplebatchupload-add-autoupload": "I file vengono caricati non appena vengono aggiunti.",
+	"simplebatchupload-add-more": "Trascina qui altri file o cartelle",
+	"simplebatchupload-buttonlabel": "Seleziona file",
+	"simplebatchupload-details-lines": "{{PLURAL:$1|$1 linea|$1 linee}}",
+	"simplebatchupload-dock-attention": "Ti aspetto",
+	"simplebatchupload-dock-overwriting": "$1 si sovrascriverebbero a vicenda",
+	"simplebatchupload-dock-pause": "Pausa",
+	"simplebatchupload-dock-ready": "$1 file {{PLURAL:$1|pronto|pronti}}",
+	"simplebatchupload-dock-show-all": "Mostra tutti $1",
+	"simplebatchupload-dock-skipped": "$1 non caricato",
+	"simplebatchupload-dock-uploaded": "{{PLURAL:$1|$1 caricato|$1 caricati}}",
+	"simplebatchupload-dock-uploading": "Caricamento $1 di $2",
+	"simplebatchupload-error-rename-pattern": "Questa non è un'espressione regolare valida.",
+	"simplebatchupload-group-clash": "{{PLURAL:$1|$1 nome è utilizzato|$1 nomi sono utilizzati}} da più di un file",
+	"simplebatchupload-group-held": "{{PLURAL:$1|$1 file esiste già|$1 file esistono già}} su questo wiki",
+	"simplebatchupload-group-replace-all": "Sostituire tutti $1",
+	"simplebatchupload-rename-count": "$1 di $2 {{PLURAL:$2|nome|nomi}} file {{PLURAL:$1|modificato|modificati}}",
+	"simplebatchupload-rename-regex": "Usa espressioni regolari",
+	"simplebatchupload-rename-replace": "Sostituisci con",
+	"simplebatchupload-rename-show-only": "Mostra solo questi $1",
+	"simplebatchupload-row-nth-of": "$1 di $2",
+	"simplebatchupload-status-queued": "In attesa del caricamento"
+}
