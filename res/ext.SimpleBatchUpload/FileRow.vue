@@ -93,6 +93,7 @@ const { CdxButton, CdxIcon, CdxThumbnail } = require( './codex.js' );
 const ListItem = require( './ListItem.vue' );
 const icons = require( './icons.json' );
 const { describeSize } = require( './fileSize.js' );
+const { countMessage } = require( './countMessage.js' );
 
 // The circle cdxIconSuccess fills in when the file lands, so one resolves into
 // the other. That icon is a disc of r=10 in a 20 box, so a stroke of
@@ -179,7 +180,7 @@ module.exports = exports = defineComponent( {
 			}
 
 			if ( props.row.outOf > 1 ) {
-				parts.push( mw.msg(
+				parts.push( countMessage(
 					'simplebatchupload-row-nth-of', props.row.position, props.row.outOf
 				) );
 			}

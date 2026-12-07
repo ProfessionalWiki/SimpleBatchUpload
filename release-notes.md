@@ -1,5 +1,9 @@
 ## Release Notes
 
+### Unreleased
+
+* Fixed some counts in the upload interface ignoring the interface language's digits and digit grouping
+
 ### SimpleBatchUpload 4.0.1
 
 Released on November 6, 2026.

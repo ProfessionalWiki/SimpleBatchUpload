@@ -1,6 +1,7 @@
 'use strict';
 
 const { mount } = require( '@vue/test-utils' );
+const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 let StatusDock;
 
@@ -286,6 +287,17 @@ describe( 'how far the batch has got', () => {
 		} );
 
 		expect( summaryText( wrapper )[ 0 ] ).toBe( 'simplebatchupload-dock-uploading(5|10)' );
+	} );
+
+	it( 'writes the counts as the wiki\'s language does', () => {
+		writeNumbersInPersian();
+
+		const wrapper = dock( {
+			counts: { total: 10, done: 4, failed: 1, uploading: 2, queued: 3 },
+			phase: 'uploading'
+		} );
+
+		expect( summaryText( wrapper )[ 0 ] ).toBe( 'simplebatchupload-dock-uploading(۵|۱۰)' );
 	} );
 
 	it( 'leaves skipped files out of the count, since they are not being uploaded', () => {

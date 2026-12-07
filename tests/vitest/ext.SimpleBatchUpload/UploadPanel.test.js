@@ -3,6 +3,7 @@
 const { mount } = require( '@vue/test-utils' );
 const { reactive } = require( 'vue' );
 const { pageName } = require( '../../../res/ext.SimpleBatchUpload/nameClash.js' );
+const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 let UploadPanel;
 
@@ -280,6 +281,13 @@ describe( 'the way to add files', () => {
 	it( 'says how many files a first selection may hold, where the wiki sets a limit', () => {
 		expect( panelFor( batchHolding( [], { room: 5 } ) ).text() )
 			.toContain( 'simplebatchupload-add-capacity(5)' );
+	} );
+
+	it( 'writes the limit as the wiki\'s language does', () => {
+		writeNumbersInPersian();
+
+		expect( panelFor( batchHolding( [], { room: 5 } ) ).text() )
+			.toContain( 'simplebatchupload-add-capacity(۵)' );
 	} );
 
 	it( 'says nothing of a limit where there is none', () => {
