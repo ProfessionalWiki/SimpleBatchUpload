@@ -11,8 +11,10 @@
 	"simplebatchupload-action-skip": "Iwwersprangen",
 	"simplebatchupload-comment": "Eropgeluede mam [[mw:Special:MyLanguage/Extension:SimpleBatchUpload|SimpleBatchUpload]]",
 	"simplebatchupload-details-edit": "Detailer Änneren",
+	"simplebatchupload-dock-uploaded": "$1 eropgelueden",
 	"simplebatchupload-rename-label": "$1 → $2",
 	"simplebatchupload-rename-regex": "Regulär Ausdréck benotzen",
 	"simplebatchupload-rename-replace": "Ersetzen duerch",
+	"simplebatchupload-row-nth-of": "$1 vu(n) $2",
 	"simplebatchupload-warning-other": "{{PLURAL:$2|Serverwarnung|Serverwarnungen}}: $1."
 }

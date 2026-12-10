@@ -1,0 +1,9 @@
+{
+	"@metadata": {
+		"authors": [
+			"Kghbln"
+		]
+	},
+	"simplebatchupload-rename-rule-unreadable": "Die Umbenennungsregel für diese Seite ist fehlerhaft und führt daher zu keiner Umbenennung. Nutzen Sie stattdessen die Funktion „Dateien umbenennen“.",
+	"simplebatchupload-text-directive-not-read": "Das sieht zwar nach einem +rename-Befehl aus, benennt aber keine Dateien um und würde in der vorliegenden Form zu jeder Dateiseite hinzugefügt werden. Verwenden Sie stattdessen „Dateien umbenennen“."
+}
