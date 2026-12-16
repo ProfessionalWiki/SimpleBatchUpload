@@ -177,6 +177,7 @@
 				"simplebatchupload-rename-rule-unreadable",
 				"simplebatchupload-rename-show-only",
 				"simplebatchupload-rename-title",
+				"simplebatchupload-result-http-error",
 				"simplebatchupload-result-network-error",
 				"simplebatchupload-result-unknown-error",
 				"simplebatchupload-row-no-extension",

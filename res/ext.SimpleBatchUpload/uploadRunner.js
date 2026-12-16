@@ -1,6 +1,10 @@
 'use strict';
 
-const { classifyUploadResponse, uploadOutcome } = require( './uploadResult.js' );
+const {
+	classifyTransportFailure,
+	classifyUploadResponse,
+	uploadOutcome
+} = require( './uploadResult.js' );
 
 // A second bound on the retry loop, independent of the gate. The gate is the
 // one that gives up on a batch, and it starts counting again whenever an attempt
@@ -48,7 +52,7 @@ function createUploadRunner( options ) {
 
 			// Any other transport failure is not the limiter talking.
 			gate.noteProgress();
-			return uploadOutcome( 'network-error' );
+			return classifyTransportFailure( transportFailure );
 		}
 
 		const outcome = classifyUploadResponse( response );

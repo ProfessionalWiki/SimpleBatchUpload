@@ -7,6 +7,8 @@
 * Added a **License** field to **Edit details** on wikis whose `MediaWiki:Licenses` lists licenses, as on
   `Special:Upload`
 * Fixed some counts in the upload interface ignoring the interface language's digits and digit grouping
+* Fixed "Server communication failed" being shown for uploads the server did answer: a failed upload now names the
+  HTTP error, or says the response was unexpected
 
 ### SimpleBatchUpload 4.0.1
 

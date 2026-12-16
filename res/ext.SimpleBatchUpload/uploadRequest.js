@@ -16,10 +16,10 @@
  *
  * Two response shapes matter and only one of them is an error. The API answers
  * HTTP 200 whatever happens, including for a refused rate limit, so a 200
- * carrying JSON is resolved and left to uploadResult.js to classify. A non-200 is something in
- * front of the wiki talking -- a proxy shedding a flood with a real 429 and an
- * HTML body -- and is rejected with the status so the runner can tell that case
- * from a dropped connection.
+ * carrying JSON is resolved and left to uploadResult.js to classify. A non-200 is
+ * not the API answering -- a PHP fatal error, or a proxy shedding a flood with a
+ * real 429 and an HTML body -- and is rejected with the status so the runner can
+ * tell those cases from a dropped connection.
  */
 
 /**

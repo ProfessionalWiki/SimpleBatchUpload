@@ -95,6 +95,31 @@ function classifyUploadResponse( response ) {
 }
 
 /**
+ * Classifies an upload that brought back no API response.
+ *
+ * @param {?Object} failure What uploadRequest.js rejected with: `status` is 0
+ *  when nothing answered and 200 for a body that is not JSON, otherwise the
+ *  HTTP status the server or a proxy answered with
+ * @return {{status: string, info: ?string, filename: ?string, filekey: ?string,
+ *  warnings: Object}}
+ */
+function classifyTransportFailure( failure ) {
+	const status = failure && failure.status;
+
+	if ( !status ) {
+		return uploadOutcome( 'network-error' );
+	}
+
+	if ( status === 200 ) {
+		return uploadOutcome( 'error' );
+	}
+
+	return uploadOutcome( 'error', {
+		info: mw.msg( 'simplebatchupload-result-http-error', status )
+	} );
+}
+
+/**
  * ignorewarnings=1 does not silence the server's warnings, it only stops them
  * from blocking the upload, so duplicate and exists still arrive next to a
  * successful result and are worth showing.
@@ -155,6 +180,7 @@ function filePageUrl( filename ) {
 }
 
 module.exports = {
+	classifyTransportFailure: classifyTransportFailure,
 	classifyUploadResponse: classifyUploadResponse,
 	describeWarnings: describeWarnings,
 	filePageUrl: filePageUrl,
