@@ -217,7 +217,7 @@ describe( 'createUploader', () => {
 		await expect( pending ).rejects.toMatchObject( { status: 0 } );
 	} );
 
-	it( 'rejects when a 200 carries something that is not JSON, which is what an HTML error page looks like', async () => {
+	it( 'resolves with null when a 200 carries something that is not JSON, which is what an HTML error page looks like', async () => {
 		const xhr = fakeXhr();
 		const pending = uploaderUsing( xhr ).upload( {
 			file: new File( [ 'x' ], 'a.jpg' ), filename: 'A.jpg', token: 't'
@@ -225,6 +225,6 @@ describe( 'createUploader', () => {
 
 		xhr.respond( 200, '<!DOCTYPE html><title>Fatal exception</title>' );
 
-		await expect( pending ).rejects.toMatchObject( { status: 200 } );
+		expect( await pending ).toBeNull();
 	} );
 } );

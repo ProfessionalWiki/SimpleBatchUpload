@@ -37,25 +37,9 @@ function createUploadRunner( options ) {
 			return uploadOutcome( 'stopped' );
 		}
 
-		let response;
-
-		try {
-			response = await submit();
-		} catch ( transportFailure ) {
-			// A proxy in front of the wiki may shed a flood with a real 429 and
-			// an HTML body, which never reaches the JSON classifier. That is the
-			// limiter talking, just not MediaWiki's.
-			if ( transportFailure && transportFailure.status === 429 ) {
-				gate.noteRateLimited();
-				return uploadOutcome( 'ratelimited' );
-			}
-
-			// Any other transport failure is not the limiter talking.
-			gate.noteProgress();
-			return classifyTransportFailure( transportFailure );
-		}
-
-		const outcome = classifyUploadResponse( response );
+		const outcome = await Promise.resolve()
+			.then( submit )
+			.then( classifyUploadResponse, classifyTransportFailure );
 
 		// Told to the gate before the permit is released, so the next file in
 		// the queue sees the closed gate rather than racing past it.

@@ -117,7 +117,7 @@ describe( 'createUploadRunner', () => {
 
 		const outcome = await runnerOn( clock ).run( submit );
 
-		expect( outcome.status ).toBe( 'network-error' );
+		expect( outcome.status ).toBe( 'error' );
 		expect( submit ).toHaveBeenCalledTimes( 1 );
 	} );
 } );

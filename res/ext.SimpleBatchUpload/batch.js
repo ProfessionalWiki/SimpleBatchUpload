@@ -572,15 +572,7 @@ function createBatch( options ) {
 		}
 
 		row.status = 'failed';
-		row.detail = failureReason( outcome );
-	}
-
-	function failureReason( outcome ) {
-		if ( outcome.status === 'network-error' ) {
-			return mw.msg( 'simplebatchupload-result-network-error' );
-		}
-
-		return outcome.info || mw.msg( 'simplebatchupload-result-unknown-error' );
+		row.detail = outcome.info || mw.msg( 'simplebatchupload-result-unknown-error' );
 	}
 
 	async function runRow( row ) {

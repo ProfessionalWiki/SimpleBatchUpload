@@ -69,7 +69,6 @@
 	"simplebatchupload-rename-rule-unreadable": "This page's rename rule is not written correctly, so it renames nothing. Use Rename files instead.",
 	"simplebatchupload-rename-show-only": "Show only these $1",
 	"simplebatchupload-rename-title": "Rename files",
-	"simplebatchupload-result-http-error": "The server returned HTTP error $1.",
 	"simplebatchupload-result-network-error": "Server communication failed.",
 	"simplebatchupload-result-unknown-error": "The server returned an unexpected response.",
 	"simplebatchupload-row-no-extension": "This name has no file extension",

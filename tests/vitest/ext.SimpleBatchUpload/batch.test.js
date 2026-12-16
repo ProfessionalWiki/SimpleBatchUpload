@@ -62,8 +62,8 @@ function refused( code, info ) {
 }
 
 /**
- * What uploadRequest.js rejects with when no API response came back: the HTTP
- * status, 200 for a body that is not JSON and 0 when nothing answered.
+ * What uploadRequest.js rejects with when no 200 came back: the HTTP status, or
+ * 0 when nothing answered.
  *
  * @param {number} status
  * @return {Function}
@@ -71,6 +71,9 @@ function refused( code, info ) {
 function transportFailure( status ) {
 	return () => Promise.reject( { status: status } );
 }
+
+// What uploadRequest.js resolves with for a 200 whose body is not JSON.
+const NOT_JSON = null;
 
 /**
  * Answers one canned response per call, per file name. The last answer for a
@@ -1385,18 +1388,18 @@ describe( 'a file that would not upload', () => {
 		expect( batch.rows[ 0 ].detail ).toBe( 'simplebatchupload-result-unknown-error' );
 	} );
 
-	it( 'names the HTTP status when the server answered with an error', async () => {
-		const batch = batchAgainst( { 'A.png': transportFailure( 500 ) } );
+	it.each( [ 413, 500 ] )( 'names the HTTP status when the server or a proxy answered with an error (%i)', async ( status ) => {
+		const batch = batchAgainst( { 'A.png': transportFailure( status ) } );
 
 		batch.addFiles( dropped( [ 'A.png' ] ) );
 		await uploadEverything( batch );
 
 		expect( statuses( batch ) ).toEqual( [ 'failed' ] );
-		expect( batch.rows[ 0 ].detail ).toBe( 'simplebatchupload-result-http-error(500)' );
+		expect( batch.rows[ 0 ].detail ).toBe( 'api-clientside-error-http(' + status + ')' );
 	} );
 
 	it( 'calls an answer that is not JSON unexpected', async () => {
-		const batch = batchAgainst( { 'A.png': transportFailure( 200 ) } );
+		const batch = batchAgainst( { 'A.png': NOT_JSON } );
 
 		batch.addFiles( dropped( [ 'A.png' ] ) );
 		await uploadEverything( batch );

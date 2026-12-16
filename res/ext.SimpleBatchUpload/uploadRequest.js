@@ -15,9 +15,9 @@
  * (mediawiki.api/upload.js).
  *
  * Two response shapes matter and only one of them is an error. The API answers
- * HTTP 200 whatever happens, including for a refused rate limit, so a 200
- * carrying JSON is resolved and left to uploadResult.js to classify. A non-200 is
- * not the API answering -- a PHP fatal error, or a proxy shedding a flood with a
+ * HTTP 200 whatever happens, including for a refused rate limit, so a 200 is
+ * resolved and left to uploadResult.js to classify, as null when its body is not
+ * JSON. A non-200 is not the API answering -- a PHP fatal error, or a proxy shedding a flood with a
  * real 429 and an HTML body -- and is rejected with the status so the runner can
  * tell those cases from a dropped connection.
  */
@@ -80,9 +80,9 @@ function createUploader( options ) {
 	/**
 	 * @param {Object} params As for bodyFor()
 	 * @param {Function} [onProgress] Called with a fraction between 0 and 1
-	 * @return {Promise<Object>} The parsed response body. Rejects with an object
-	 *  carrying `status` when the request never reached the API, or reached
-	 *  something that answered with something other than JSON
+	 * @return {Promise<?Object>} The parsed response body, or null for a body
+	 *  that is not JSON. Rejects with an object carrying `status` when no 200
+	 *  came back: the HTTP status, or 0 when nothing answered
 	 */
 	function upload( params, onProgress ) {
 		return new Promise( ( resolve, reject ) => {
@@ -110,18 +110,13 @@ function createUploader( options ) {
 					return;
 				}
 
-				let body;
-
 				try {
-					body = JSON.parse( request.responseText );
+					resolve( JSON.parse( request.responseText ) );
 				} catch ( notJson ) {
 					// A 200 carrying HTML is a fatal exception page or an
 					// intercepting portal, not an API answer.
-					fail( 200 );
-					return;
+					resolve( null );
 				}
-
-				resolve( body );
 			};
 
 			request.onerror = () => fail( request.status || 0 );

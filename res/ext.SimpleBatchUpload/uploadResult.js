@@ -97,25 +97,28 @@ function classifyUploadResponse( response ) {
 /**
  * Classifies an upload that brought back no API response.
  *
- * @param {?Object} failure What uploadRequest.js rejected with: `status` is 0
- *  when nothing answered and 200 for a body that is not JSON, otherwise the
- *  HTTP status the server or a proxy answered with
+ * @param {?Object} failure What uploadRequest.js rejected with: `status` is the
+ *  HTTP status the server or a proxy answered with, or 0 when nothing answered
  * @return {{status: string, info: ?string, filename: ?string, filekey: ?string,
  *  warnings: Object}}
  */
 function classifyTransportFailure( failure ) {
 	const status = failure && failure.status;
 
-	if ( !status ) {
-		return uploadOutcome( 'network-error' );
+	// A proxy in front of the wiki may shed a flood with a real 429 and an HTML
+	// body. That is the limiter talking, just not MediaWiki's.
+	if ( status === 429 ) {
+		return uploadOutcome( 'ratelimited' );
 	}
 
-	if ( status === 200 ) {
-		return uploadOutcome( 'error' );
+	if ( !status ) {
+		return uploadOutcome( 'error', {
+			info: mw.msg( 'simplebatchupload-result-network-error' )
+		} );
 	}
 
 	return uploadOutcome( 'error', {
-		info: mw.msg( 'simplebatchupload-result-http-error', status )
+		info: mw.msg( 'api-clientside-error-http', status )
 	} );
 }
 
