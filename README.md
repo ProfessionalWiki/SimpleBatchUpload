@@ -50,6 +50,10 @@ Text on _MediaWiki:Upload-default-description_ fills the **File page text**, as
 it fills the **Summary** on _Special:Upload_. A template, given as described
 below, takes its place.
 
+If _MediaWiki:Licenses_ lists licenses, **Edit details** offers them under
+**License**, as _Special:Upload_ does. The chosen license is added to each new
+file page below the **File page text**.
+
 It is possible to specify dedicated parameter sets for the upload of specific
 file types by editing the _MediaWiki:Simplebatchupload-parameters_ page. Each
 line of that page is considered as one set of parameters.

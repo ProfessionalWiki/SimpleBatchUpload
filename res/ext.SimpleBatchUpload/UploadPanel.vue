@@ -16,6 +16,13 @@
 						</template>
 						<span v-else class="ext-sbu-details__none">{{ noTextLabel }}</span>
 					</dd>
+					<template v-if="offersLicenses">
+						<dt>{{ licenseTitle }}</dt>
+						<dd>
+							<span v-if="batch.license" class="ext-sbu-details__text">{{ batch.license.label }}</span>
+							<span v-else class="ext-sbu-details__none">{{ noLicenseLabel }}</span>
+						</dd>
+					</template>
 					<dt>{{ commentTitle }}</dt>
 					<dd>
 						<span v-if="comment.trim()" class="ext-sbu-details__text">{{ comment }}</span>
@@ -85,6 +92,33 @@
 					></cdx-text-area>
 					<template #label>
 						{{ textTitle }}
+					</template>
+				</cdx-field>
+
+				<cdx-field
+					v-if="offersLicenses"
+					class="ext-sbu-license"
+					:disabled="locked"
+				>
+					<!-- Named here as well as by the label, which cannot name the
+					element Codex makes the select of. -->
+					<cdx-select
+						v-model:selected="licenseChoice"
+						:menu-items="licenseItems"
+						:aria-label="licenseTitle"
+					>
+						<!-- Codex's own item markup, which its colours hang off, indented
+						here rather than in the label, which typing a letter is matched
+						against. -->
+						<template #menu-item="{ menuItem }">
+							<span
+								class="cdx-menu-item__content ext-sbu-license__item"
+								:style="{ '--ext-sbu-license-depth': licenseDepth( menuItem.value ) }"
+							><bdi>{{ menuItem.label }}</bdi></span>
+						</template>
+					</cdx-select>
+					<template #label>
+						{{ licenseTitle }}
 					</template>
 				</cdx-field>
 
@@ -315,7 +349,7 @@
 <script>
 const { defineComponent, computed, nextTick, ref, watch } = require( 'vue' );
 const {
-	CdxButton, CdxCheckbox, CdxField, CdxIcon, CdxMessage, CdxTextArea, CdxTextInput
+	CdxButton, CdxCheckbox, CdxField, CdxIcon, CdxMessage, CdxSelect, CdxTextArea, CdxTextInput
 } = require( './codex.js' );
 const icons = require( './icons.json' );
 const FileRow = require( './FileRow.vue' );
@@ -323,6 +357,7 @@ const ListItem = require( './ListItem.vue' );
 const StatusDock = require( './StatusDock.vue' );
 const { groupNameClashes } = require( './nameClash.js' );
 const { countMessage } = require( './countMessage.js' );
+const { createLicenseMenu } = require( './licenseMenu.js' );
 const { collectDroppedEntries, readEntryTree } = require( './folderDrop.js' );
 
 /**
@@ -342,6 +377,7 @@ module.exports = exports = defineComponent( {
 		CdxField,
 		CdxIcon,
 		CdxMessage,
+		CdxSelect,
 		CdxTextArea,
 		CdxTextInput,
 		FileRow,
@@ -352,7 +388,9 @@ module.exports = exports = defineComponent( {
 	props: {
 		batch: { type: Object, required: true },
 		startsCompact: { type: Boolean },
-		autoUpload: { type: Boolean }
+		autoUpload: { type: Boolean },
+		// What MediaWiki:Licenses lists, empty where it lists none.
+		licenses: { type: Array, default: () => [] }
 	},
 
 	// Each time the form opens, with its textarea, so the page can add
@@ -369,6 +407,11 @@ module.exports = exports = defineComponent( {
 		const comment = computed( {
 			get: () => props.batch.comment,
 			set: ( written ) => props.batch.setComment( written )
+		} );
+		const licenseMenu = createLicenseMenu( props.licenses, mw.msg( 'nolicense' ) );
+		const licenseChoice = computed( {
+			get: () => licenseMenu.valueOf( props.batch.license ),
+			set: ( value ) => props.batch.setLicense( licenseMenu.licenseAt( value ) )
 		} );
 		// Kept to one line by the stylesheet, line breaks and all; the count
 		// says how much more there is.
@@ -659,6 +702,7 @@ module.exports = exports = defineComponent( {
 			picker,
 			description,
 			comment,
+			licenseChoice,
 			find,
 			replace,
 			regex,
@@ -710,12 +754,17 @@ module.exports = exports = defineComponent( {
 
 			textTitle: mw.msg( 'simplebatchupload-text-title' ),
 			commentTitle: mw.msg( 'simplebatchupload-comment-title' ),
+			licenseTitle: mw.msg( 'simplebatchupload-license-title' ),
+			offersLicenses: props.licenses.length > 0,
+			licenseItems: licenseMenu.items,
+			licenseDepth: licenseMenu.depthAt,
 			renameTitle: mw.msg( 'simplebatchupload-rename-title' ),
 			detailsTitle: mw.msg( 'simplebatchupload-details-title' ),
 			editLabel: mw.msg( 'simplebatchupload-details-edit' ),
 			doneLabel: mw.msg( 'simplebatchupload-details-done' ),
 			noTextLabel: mw.msg( 'simplebatchupload-details-no-text' ),
 			noCommentLabel: mw.msg( 'simplebatchupload-details-no-comment' ),
+			noLicenseLabel: mw.msg( 'simplebatchupload-details-no-license' ),
 			noRuleLabel: mw.msg( 'simplebatchupload-details-no-rule' ),
 
 			textPreview,
@@ -897,9 +946,15 @@ module.exports = exports = defineComponent( {
 }
 
 // One class deeper than .cdx-field, which spaces fields too.
+.ext-sbu-details__form .ext-sbu-license,
 .ext-sbu-details__form .ext-sbu-comment,
 .ext-sbu-details__form .ext-sbu-rename {
 	margin-top: @spacing-150;
+}
+
+// Each heading a license is listed under indents it, as on Special:Upload.
+.ext-sbu-license__item {
+	padding-left: calc( var( --ext-sbu-license-depth ) * @spacing-100 );
 }
 
 .ext-sbu-details .ext-sbu-details__warning {

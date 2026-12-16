@@ -330,6 +330,64 @@ describe( 'the summary the files are uploaded with', () => {
 	} );
 } );
 
+describe( 'the license the files are uploaded with', () => {
+	const LICENSE = { label: 'CC BY 4.0', depth: 0, wikitext: '== Licensing ==\n{{Cc-by-4.0}}' };
+
+	it( 'starts as none', () => {
+		expect( batchAgainst().license ).toBeNull();
+	} );
+
+	it( 'is the very one chosen, so the menu can tell it from another of the same template', () => {
+		const batch = batchAgainst();
+
+		batch.setLicense( LICENSE );
+
+		expect( batch.license ).toBe( LICENSE );
+	} );
+
+	it( 'adds its section below the text', async () => {
+		const batch = batchAgainst();
+
+		batch.addFiles( dropped( [ 'A.png' ] ) );
+		batch.setLicense( LICENSE );
+		await uploadEverything( batch );
+
+		expect( batch.uploader.calls[ 0 ].text ).toBe( '{{Photo}}\n' + LICENSE.wikitext );
+	} );
+
+	it( 'gives a file page its section alone when there is no text', async () => {
+		const batch = batchAgainst( {}, { description: '' } );
+
+		batch.addFiles( dropped( [ 'A.png' ] ) );
+		batch.setLicense( LICENSE );
+		await uploadEverything( batch );
+
+		expect( batch.uploader.calls[ 0 ].text ).toBe( LICENSE.wikitext );
+	} );
+
+	it( 'gives every file in a running batch the same one', async () => {
+		const batch = batchAgainst();
+
+		batch.addFiles( dropped( [ 'A.png', 'B.png', 'C.png' ] ) );
+		batch.start();
+		batch.setLicense( LICENSE );
+		await settled( batch );
+
+		expect( batch.uploader.calls.map( ( call ) => call.text ) )
+			.toEqual( [ '{{Photo}}', '{{Photo}}', '{{Photo}}' ] );
+	} );
+
+	it( 'adds nothing for a license without a template', async () => {
+		const batch = batchAgainst();
+
+		batch.addFiles( dropped( [ 'A.png' ] ) );
+		batch.setLicense( { label: 'Not sure', depth: 0, wikitext: '' } );
+		await uploadEverything( batch );
+
+		expect( batch.uploader.calls[ 0 ].text ).toBe( '{{Photo}}' );
+	} );
+} );
+
 describe( 'the rule the files are renamed by', () => {
 	function rule( parts ) {
 		return Object.assign( { find: '', replace: '', regex: false }, parts );
