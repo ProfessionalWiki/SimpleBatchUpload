@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+* The file page text now starts with `MediaWiki:Upload-default-description` when no template is given, as the summary
+  on `Special:Upload` does
 * Fixed some counts in the upload interface ignoring the interface language's digits and digit grouping
 
 ### SimpleBatchUpload 4.0.1

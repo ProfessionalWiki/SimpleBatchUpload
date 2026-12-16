@@ -50,10 +50,17 @@ class ParameterProvider {
 
 	public function getUploadPageText(): string {
 		if ( $this->templateName === '' ) {
-			return '';
+			return $this->getDefaultUploadPageText();
 		}
 
 		return '{{' . $this->getParameter( self::IDX_TEMPLATENAME ) . $this->getParameter( self::IDX_TEMPLATEPARAMETERS ) . '}}';
+	}
+
+	private function getDefaultUploadPageText(): string {
+		// Special:Upload's default, so a wiki sets the text its new files start with once for both forms.
+		$description = Message::newFromKey( 'upload-default-description' )->inContentLanguage();
+
+		return $description->isDisabled() ? '' : $description->plain();
 	}
 
 	private function getParameter( int $key ): string {

@@ -38,6 +38,23 @@ class ParameterProviderTest extends MediaWikiIntegrationTestCase {
 		$this->assertSame( 'Harbour summary', ( new ParameterProvider( 'Pics' ) )->getUploadComment() );
 	}
 
+	public function testPageTextWithoutATemplateIsTheWikisDefaultDescriptionInAnyInterfaceLanguage(): void {
+		$this->editPage( 'MediaWiki:Upload-default-description', '{{Information|description=}}' );
+		$this->setUserLang( 'qqx' );
+
+		$this->assertSame( '{{Information|description=}}', ( new ParameterProvider( '' ) )->getUploadPageText() );
+	}
+
+	public function testPageTextWithoutATemplateIsEmptyUntilTheWikiSetsADefaultDescription(): void {
+		$this->assertSame( '', ( new ParameterProvider( '' ) )->getUploadPageText() );
+	}
+
+	public function testTemplateTakesThePlaceOfTheWikisDefaultDescription(): void {
+		$this->editPage( 'MediaWiki:Upload-default-description', '{{Information|description=}}' );
+
+		$this->assertSame( '{{Pics}}', ( new ParameterProvider( 'Pics' ) )->getUploadPageText() );
+	}
+
 	public function testPageTitleIsInTheReadersLanguage(): void {
 		$this->setUserLang( 'qqx' );
 
