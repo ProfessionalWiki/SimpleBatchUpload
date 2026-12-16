@@ -89,6 +89,8 @@ function batchHolding( rows, extra ) {
 		remaining: '',
 		setDescription: ( text ) => asked.push( [ 'setDescription', text ] ),
 		setComment: ( text ) => asked.push( [ 'setComment', text ] ),
+		license: null,
+		setLicense: ( license ) => asked.push( [ 'setLicense', license ] ),
 		setRule: ( given ) => asked.push( [ 'setRule', given ] ),
 		start: () => asked.push( [ 'start' ] ),
 		pause: () => asked.push( [ 'pause' ] )
@@ -823,6 +825,20 @@ function commentField( wrapper ) {
 	return wrapper.find( '.ext-sbu-comment input' );
 }
 
+function licenseField( wrapper ) {
+	return wrapper.find( '.ext-sbu-license .cdx-select-vue__handle' );
+}
+
+function licenseChoices( wrapper ) {
+	return wrapper.findAll( '.ext-sbu-license .cdx-menu-item' );
+}
+
+// How many levels the stylesheet indents a choice by, on the element Codex
+// styles a choice through.
+function depthOf( choice ) {
+	return choice.find( '.cdx-menu-item__content' ).element.style.getPropertyValue( '--ext-sbu-license-depth' );
+}
+
 function labelOf( wrapper, field ) {
 	return wrapper.find( `label[for="${ field.attributes( 'id' ) }"]` ).text();
 }
@@ -1112,6 +1128,79 @@ describe( 'the summary', () => {
 
 	it( 'takes no more than the 500 characters MediaWiki keeps of a summary', () => {
 		expect( commentField( panelFor( batchHolding() ) ).attributes( 'maxlength' ) ).toBe( '500' );
+	} );
+} );
+
+describe( 'the license', () => {
+	const PD = { label: 'Public domain', depth: 1, wikitext: '== Licensing ==\n{{Pd}}' };
+	const licenses = [
+		{ label: 'Own work', depth: 0 },
+		{ label: 'CC BY 4.0', depth: 1, wikitext: '== Licensing ==\n{{Cc-by-4.0}}' },
+		PD
+	];
+
+	function withLicenses( batch ) {
+		return panelFor( batch, { licenses: licenses } );
+	}
+
+	it( 'is not offered where the wiki lists no licenses', () => {
+		const wrapper = panelFor( batchHolding() );
+
+		expect( wrapper.find( '.ext-sbu-license' ).exists() ).toBe( false );
+		expect( shownValue( wrapper, 'simplebatchupload-license-title' ) ).toBeUndefined();
+	} );
+
+	it( 'offers the licenses the wiki lists, after none', () => {
+		const choices = licenseChoices( withLicenses( batchHolding() ) );
+
+		expect( choices.map( ( choice ) => choice.text() ) )
+			.toEqual( [ 'nolicense', 'Own work', 'CC BY 4.0', 'Public domain' ] );
+	} );
+
+	it( 'nests each license under its headings', () => {
+		const choices = licenseChoices( withLicenses( batchHolding() ) );
+
+		expect( choices.map( ( choice ) => depthOf( choice ) ) ).toEqual( [ '0', '0', '1', '1' ] );
+	} );
+
+	it( 'hands a choice straight to the batch, which owns it', async () => {
+		const batch = batchHolding();
+		const wrapper = withLicenses( batch );
+
+		await licenseChoices( wrapper )[ 3 ].trigger( 'click' );
+
+		expect( batch.asked ).toEqual( [ [ 'setLicense', PD ] ] );
+	} );
+
+	it( 'shows the one the batch holds', () => {
+		expect( licenseField( withLicenses( batchHolding( [], { license: PD } ) ) ).text() ).toBe( 'Public domain' );
+	} );
+
+	it( 'is named as the license, also to a screen reader, which a label cannot name a select for', () => {
+		const wrapper = withLicenses( batchHolding() );
+
+		expect( [ labelOf( wrapper, licenseField( wrapper ) ), licenseField( wrapper ).attributes( 'aria-label' ) ] )
+			.toEqual( [ 'simplebatchupload-license-title', 'simplebatchupload-license-title' ] );
+	} );
+
+	it( 'is named in the details', () => {
+		const wrapper = withLicenses( batchHolding( [], { license: PD } ) );
+
+		expect( shownValue( wrapper, 'simplebatchupload-license-title' ).text() ).toBe( 'Public domain' );
+	} );
+
+	it( 'is named as none in the details until one is chosen', () => {
+		const shown = shownValue( withLicenses( batchHolding() ), 'simplebatchupload-license-title' );
+
+		expect( shown.find( '.ext-sbu-details__none' ).text() ).toBe( 'simplebatchupload-details-no-license' );
+	} );
+
+	it( 'is locked once Upload is pressed, like the rest of the details', () => {
+		const batch = batchHolding( [ { status: 'uploading' } ] );
+		batch.state.phase = 'uploading';
+
+		expect( withLicenses( batch ).find( '.ext-sbu-license .cdx-select-vue' ).attributes( 'aria-disabled' ) )
+			.toBe( 'true' );
 	} );
 } );
 

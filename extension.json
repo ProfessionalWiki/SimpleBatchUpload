@@ -54,6 +54,7 @@
 				"CdxField",
 				"CdxIcon",
 				"CdxMessage",
+				"CdxSelect",
 				"CdxTextArea",
 				"CdxTextInput",
 				"CdxThumbnail"
@@ -74,6 +75,10 @@
 						"cdxIconUpload"
 					]
 				},
+				{
+					"name": "licenses.json",
+					"callback": "MediaWiki\\Extension\\SimpleBatchUpload\\LicenseList::getModuleItems"
+				},
 				"FileRow.vue",
 				"ListItem.vue",
 				"StatusDock.vue",
@@ -83,6 +88,7 @@
 				"countMessage.js",
 				"fileSize.js",
 				"folderDrop.js",
+				"licenseMenu.js",
 				"missedDrop.js",
 				"nameClash.js",
 				"rateLimitGate.js",
@@ -110,6 +116,7 @@
 			],
 			"messages": [
 				"comma-separator",
+				"nolicense",
 				"simplebatchupload-action-add-back",
 				"simplebatchupload-action-for-file",
 				"simplebatchupload-action-keep",
@@ -129,6 +136,7 @@
 				"simplebatchupload-details-edit",
 				"simplebatchupload-details-lines",
 				"simplebatchupload-details-no-comment",
+				"simplebatchupload-details-no-license",
 				"simplebatchupload-details-no-rule",
 				"simplebatchupload-details-no-text",
 				"simplebatchupload-details-rule",
@@ -156,6 +164,7 @@
 				"simplebatchupload-group-held",
 				"simplebatchupload-group-replace-all",
 				"simplebatchupload-group-skip-all",
+				"simplebatchupload-license-title",
 				"simplebatchupload-max-files-reached",
 				"simplebatchupload-rate-limit-paused",
 				"simplebatchupload-rename-count",

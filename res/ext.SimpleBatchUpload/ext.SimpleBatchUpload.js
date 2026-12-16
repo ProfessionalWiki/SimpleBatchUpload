@@ -22,6 +22,7 @@ const { resolveUserLimit } = require( './batchLimit.js' );
 const { createThumbnailer } = require( './thumbnailer.js' );
 const { catchMissedDrops } = require( './missedDrop.js' );
 const { wantsToolbar } = require( './toolbar.js' );
+const licenses = require( './licenses.json' );
 
 // Four at a time is the most a batch gains from before the wiki's own limits
 // become the bound. The gate paces below this whenever the wiki says so.
@@ -102,6 +103,7 @@ function mountPanel( element, panels ) {
 		// a page's own content, sometimes dozens of them to a page.
 		startsCompact: mw.config.get( 'wgCanonicalSpecialPageName' ) !== 'BatchUpload',
 		autoUpload: 'mwSbuAutoupload' in element.dataset,
+		licenses: licenses,
 		onEditDetailsOnce: ( textarea ) => offerToolbar( textarea, panels )
 	} ).mount( element );
 }
