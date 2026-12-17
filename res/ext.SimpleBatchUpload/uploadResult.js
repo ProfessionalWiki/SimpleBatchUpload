@@ -95,6 +95,34 @@ function classifyUploadResponse( response ) {
 }
 
 /**
+ * Classifies an upload that brought back no API response.
+ *
+ * @param {?Object} failure What uploadRequest.js rejected with: `status` is the
+ *  HTTP status the server or a proxy answered with, or 0 when nothing answered
+ * @return {{status: string, info: ?string, filename: ?string, filekey: ?string,
+ *  warnings: Object}}
+ */
+function classifyTransportFailure( failure ) {
+	const status = failure && failure.status;
+
+	// A proxy in front of the wiki may shed a flood with a real 429 and an HTML
+	// body. That is the limiter talking, just not MediaWiki's.
+	if ( status === 429 ) {
+		return uploadOutcome( 'ratelimited' );
+	}
+
+	if ( !status ) {
+		return uploadOutcome( 'error', {
+			info: mw.msg( 'simplebatchupload-result-network-error' )
+		} );
+	}
+
+	return uploadOutcome( 'error', {
+		info: mw.msg( 'api-clientside-error-http', status )
+	} );
+}
+
+/**
  * ignorewarnings=1 does not silence the server's warnings, it only stops them
  * from blocking the upload, so duplicate and exists still arrive next to a
  * successful result and are worth showing.
@@ -155,6 +183,7 @@ function filePageUrl( filename ) {
 }
 
 module.exports = {
+	classifyTransportFailure: classifyTransportFailure,
 	classifyUploadResponse: classifyUploadResponse,
 	describeWarnings: describeWarnings,
 	filePageUrl: filePageUrl,

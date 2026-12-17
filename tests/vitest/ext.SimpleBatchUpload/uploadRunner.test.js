@@ -111,13 +111,12 @@ describe( 'createUploadRunner', () => {
 		expect( submit ).not.toHaveBeenCalled();
 	} );
 
-	it( 'reports a transport failure without retrying it', async () => {
+	it.each( [ 0, 413, 500 ] )( 'does not retry a transport failure (%i)', async ( status ) => {
 		const clock = createFakeClock();
-		const submit = vi.fn( () => Promise.reject( new Error( 'offline' ) ) );
+		const submit = vi.fn( () => Promise.reject( { status: status } ) );
 
-		const outcome = await runnerOn( clock ).run( submit );
+		await runnerOn( clock ).run( submit );
 
-		expect( outcome.status ).toBe( 'network-error' );
 		expect( submit ).toHaveBeenCalledTimes( 1 );
 	} );
 } );

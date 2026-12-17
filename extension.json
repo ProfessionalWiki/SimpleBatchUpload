@@ -115,6 +115,7 @@
 				"vue"
 			],
 			"messages": [
+				"api-clientside-error-http",
 				"comma-separator",
 				"nolicense",
 				"simplebatchupload-action-add-back",
