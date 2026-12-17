@@ -50,12 +50,13 @@
 			that is disabled: either way the focused element goes and keyboard
 			focus falls to the page body. -->
 			<cdx-button
-				v-if="offersPause || offersUpload"
+				v-if="offer"
 				class="ext-sbu-dock__action"
-				:weight="offersPause ? 'quiet' : 'primary'"
-				:action="offersPause ? 'default' : 'progressive'"
+				:weight="offer === 'upload' ? 'primary' : 'quiet'"
+				:action="offer === 'upload' ? 'progressive' : 'default'"
 				@click="press"
 			>
+				<cdx-icon v-if="offer === 'gallery'" :icon="icons.cdxIconImageGallery"></cdx-icon>
 				{{ actionLabel }}
 			</cdx-button>
 		</div>
@@ -71,11 +72,30 @@ const { defineComponent, computed, nextTick, ref, watch } = require( 'vue' );
 const { CdxButton, CdxIcon } = require( './codex.js' );
 const icons = require( './icons.json' );
 const { countMessage } = require( './countMessage.js' );
+const { galleryOf } = require( './copyChoices.js' );
+const { copyAndConfirm } = require( './clipboard.js' );
 
 // Pause appears under the pointer that has just pressed Upload, so the second
-// click of a double click lands on it. A press this soon after the button
-// changed was meant for the button it was before.
+// click of a double click lands on it, and the files of a dropped folder can
+// arrive just as the pointer reaches Copy as gallery, turning it into Upload. A
+// press this soon after the button changed was meant for the button it was
+// before.
 const DOUBLE_PRESS_MS = 500;
+
+const OFFER_LABELS = {
+	pause: 'simplebatchupload-dock-pause',
+	upload: 'simplebatchupload-dock-upload',
+	gallery: 'simplebatchupload-dock-copy-gallery'
+};
+
+/**
+ * @param {string} offer
+ * @return {boolean} Whether it is a step of the batch rather than something to
+ *  do once it has run
+ */
+function stepsBatch( offer ) {
+	return offer === 'pause' || offer === 'upload';
+}
 
 module.exports = exports = defineComponent( {
 	name: 'StatusDock',
@@ -89,7 +109,8 @@ module.exports = exports = defineComponent( {
 		stoppedByLimit: { type: Boolean, default: false },
 		// How much longer the wiki's rate limit makes the batch, in words.
 		// Absent unless the wiki advertises a limit tight enough to pace to.
-		remaining: { type: String, default: '' }
+		remaining: { type: String, default: '' },
+		galleryNames: { type: Array, default: () => [] }
 	},
 
 	emits: [ 'start', 'pause', 'toggle-filter' ],
@@ -160,37 +181,49 @@ module.exports = exports = defineComponent( {
 			}
 		}
 
-		// The queue is either open, and can be paused, or closed with files
-		// waiting behind it. A pause is closed from the moment it is asked
-		// for, so Upload is back while the files already sent finish.
-		const offersPause = computed( () => props.phase === 'uploading' );
-		const offersUpload = computed(
-			() => props.phase !== 'uploading' && props.counts.queued > 0
-		);
+		// What the button does, if anything. The queue is either open, and can
+		// be paused, or closed with files waiting behind it. A pause is closed
+		// from the moment it is asked for, so Upload is back while the files
+		// already sent finish. A gallery of one file is what that file's own
+		// row copies as a thumbnail.
+		const offer = computed( () => {
+			if ( props.phase === 'uploading' ) {
+				return 'pause';
+			}
 
-		const actionLabel = computed( () => mw.msg( offersPause.value ?
-			'simplebatchupload-dock-pause' :
-			'simplebatchupload-dock-upload'
-		) );
+			if ( props.counts.queued > 0 ) {
+				return 'upload';
+			}
+
+			return props.phase === 'idle' && props.galleryNames.length > 1 ? 'gallery' : '';
+		} );
+
+		// Messages that reach this:
+		// * simplebatchupload-dock-pause
+		// * simplebatchupload-dock-upload
+		// * simplebatchupload-dock-copy-gallery
+		const actionLabel = computed( () => ( offer.value ? mw.msg( OFFER_LABELS[ offer.value ] ) : '' ) );
 
 		let changedAt = 0;
 
-		watch( offersPause, () => {
+		watch( offer, () => {
 			changedAt = Date.now();
 		} );
 
-		// When the batch runs out of files the button goes, and keyboard focus
-		// with it, to the page body. The dock stays, saying how the batch
-		// ended, so focus goes there instead. Checked before the button is
-		// removed, while it can still be the focused element.
+		// When the batch runs out of files the button either goes, and keyboard
+		// focus with it, to the page body, or turns into Copy as gallery, which
+		// is no step of the batch and should not be pressed by the next Enter.
+		// The dock stays, saying how the batch ended, so focus goes there
+		// instead. Checked before the button changes, while it can still be the
+		// focused element.
 		const root = ref( null );
 
-		watch( () => offersPause.value || offersUpload.value, ( offered ) => {
+		watch( offer, ( next, previous ) => {
 			const focused = document.activeElement;
 			const hadFocus = !!root.value && !!focused && root.value.contains( focused ) &&
 				focused.classList.contains( 'ext-sbu-dock__action' );
 
-			if ( !offered && hadFocus ) {
+			if ( stepsBatch( previous ) && !stepsBatch( next ) && hadFocus ) {
 				nextTick( () => root.value.focus() );
 			}
 		} );
@@ -200,7 +233,13 @@ module.exports = exports = defineComponent( {
 				return;
 			}
 
-			emit( offersPause.value ? 'pause' : 'start' );
+			if ( offer.value === 'pause' ) {
+				emit( 'pause' );
+			} else if ( offer.value === 'upload' ) {
+				emit( 'start' );
+			} else {
+				copyAndConfirm( galleryOf( props.galleryNames ) );
+			}
 		}
 
 		return {
@@ -211,8 +250,7 @@ module.exports = exports = defineComponent( {
 			filterLabel,
 			percent,
 			summaryParts,
-			offersPause,
-			offersUpload,
+			offer,
 			actionLabel,
 			press
 		};

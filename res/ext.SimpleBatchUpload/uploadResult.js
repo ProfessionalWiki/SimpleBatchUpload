@@ -12,11 +12,11 @@ const OVERWRITE_WARNINGS = [ 'exists' ];
  * @param {string} status
  * @param {Object} [extra]
  * @return {{status: string, info: ?string, filename: ?string, filekey: ?string,
- *  warnings: Object}}
+ *  warnings: Object, previewable: ?boolean}}
  */
 function uploadOutcome( status, extra ) {
 	return Object.assign(
-		{ status: status, info: null, filename: null, filekey: null, warnings: {} },
+		{ status: status, info: null, filename: null, filekey: null, warnings: {}, previewable: null },
 		extra || {}
 	);
 }
@@ -38,9 +38,12 @@ function uploadOutcome( status, extra ) {
  * them -- it refuses anyone not logged in -- the warning comes without a key,
  * and going ahead sends the file again.
  *
+ * A stored file's width says whether the wiki can preview it: one no media
+ * handler can draw, such as a word processor document, is 0 wide.
+ *
  * @param {?Object} response
  * @return {{status: string, info: ?string, filename: ?string, filekey: ?string,
- *  warnings: Object}}
+ *  warnings: Object, previewable: ?boolean}}
  */
 function classifyUploadResponse( response ) {
 	const body = response || {};
@@ -77,7 +80,8 @@ function classifyUploadResponse( response ) {
 	if ( upload.result === 'Success' ) {
 		return uploadOutcome( 'success', {
 			filename: upload.filename || null,
-			warnings: upload.warnings || {}
+			warnings: upload.warnings || {},
+			previewable: upload.imageinfo ? upload.imageinfo.width > 0 : null
 		} );
 	}
 
@@ -182,10 +186,24 @@ function filePageUrl( filename ) {
 	return title ? title.getUrl() : null;
 }
 
+/**
+ * The name a file is shown under on the wiki: the API answers with underscores
+ * for spaces.
+ *
+ * @param {string} filename
+ * @return {string}
+ */
+function fileNameOnWiki( filename ) {
+	const title = mw.Title.newFromFileName( filename );
+
+	return title ? title.getMainText() : filename;
+}
+
 module.exports = {
 	classifyTransportFailure: classifyTransportFailure,
 	classifyUploadResponse: classifyUploadResponse,
 	describeWarnings: describeWarnings,
 	filePageUrl: filePageUrl,
+	fileNameOnWiki: fileNameOnWiki,
 	uploadOutcome: uploadOutcome
 };

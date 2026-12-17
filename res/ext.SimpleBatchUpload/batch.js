@@ -24,7 +24,7 @@ const { groupNameClashes, pageName } = require( './nameClash.js' );
 const { parseRenameRule, looksLikeDirective, createRenamer } = require( './renamePattern.js' );
 const { estimateRemainingMs, describeRemaining } = require( './remainingTime.js' );
 const { createUploadRunner } = require( './uploadRunner.js' );
-const { describeWarnings, filePageUrl } = require( './uploadResult.js' );
+const { describeWarnings, filePageUrl, fileNameOnWiki } = require( './uploadResult.js' );
 
 // Rows that are still only an intention. A name is a clash between these and
 // nothing else: a file in flight or already uploaded is the wiki's business
@@ -348,6 +348,8 @@ function createBatch( options ) {
 				detail: '',
 				thumbnail: '',
 				href: '',
+				uploadedName: '',
+				previewable: false,
 				filekey: '',
 				ignoreWarnings: false,
 				position: 0,
@@ -551,8 +553,16 @@ function createBatch( options ) {
 
 	function applyOutcome( row, outcome ) {
 		if ( outcome.status === 'success' ) {
+			const filename = outcome.filename || row.targetName;
+
 			row.status = 'done';
-			row.href = filePageUrl( outcome.filename || row.targetName ) || '';
+			row.href = filePageUrl( filename ) || '';
+			row.uploadedName = fileNameOnWiki( filename );
+			row.previewable = outcome.previewable === null ?
+				// The wiki answers a file it already held unchanged without
+				// saying anything about the file, so this is the browser's guess.
+				row.file.type.startsWith( 'image/' ) :
+				outcome.previewable;
 			row.detail = describeWarnings( outcome.warnings ).join( ' ' );
 			return;
 		}
@@ -704,6 +714,14 @@ function createBatch( options ) {
 		gate.halt();
 	}
 
+	// The files on the wiki that a gallery can show, in the order they are
+	// listed rather than the order they finished in. A file uploaded again over
+	// itself has a second row, and a gallery would show it twice.
+	const galleryNames = computed( () => [ ...new Set( rows
+		.filter( ( row ) => row.status === 'done' && row.previewable )
+		.map( ( row ) => row.uploadedName )
+	) ] );
+
 	const counts = computed( () => {
 		const tally = {
 			total: rows.length,
@@ -824,6 +842,10 @@ function createBatch( options ) {
 
 		get unsent() {
 			return unsent.value;
+		},
+
+		get galleryNames() {
+			return galleryNames.value;
 		}
 	};
 }

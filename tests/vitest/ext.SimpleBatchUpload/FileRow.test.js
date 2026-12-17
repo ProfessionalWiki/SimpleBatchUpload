@@ -1,7 +1,8 @@
 'use strict';
 
-const { mount } = require( '@vue/test-utils' );
+const { mount, flushPromises } = require( '@vue/test-utils' );
 const icons = require( '../mocks/icons.json' );
+const { fakeClipboard, forgetClipboard } = require( '../fakeClipboard.js' );
 const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 let FileRow;
@@ -29,7 +30,9 @@ function rowOf( fields ) {
 		href: '',
 		position: 0,
 		outOf: 0,
-		noExtension: false
+		noExtension: false,
+		uploadedName: '',
+		previewable: false
 	}, fields );
 }
 
@@ -272,8 +275,7 @@ describe( 'FileRow', () => {
 			expect( wrapper.emitted( 'keep' ) ).toHaveLength( 1 );
 		} );
 
-		it( 'offers nothing on a file that is uploading or finished with', () => {
-			expect( row( { status: 'done' } ).findAll( '.ext-sbu-row__action' ) ).toHaveLength( 0 );
+		it( 'offers nothing on a file that is uploading', () => {
 			expect( row( { status: 'uploading' } ).findAll( '.ext-sbu-row__action' ) ).toHaveLength( 0 );
 		} );
 
@@ -412,5 +414,67 @@ describe( 'FileRow', () => {
 		it( 'is absent while there is no page to link to', () => {
 			expect( row( { status: 'uploading' } ).find( 'a.ext-sbu-row__title' ).exists() ).toBe( false );
 		} );
+	} );
+
+	describe( 'copying a file on the wiki', () => {
+		afterEach( forgetClipboard );
+
+		function copyMenu( wrapper ) {
+			return wrapper.find( '.ext-sbu-row__copy' );
+		}
+
+		async function openCopyMenu( wrapper ) {
+			await copyMenu( wrapper ).find( 'button' ).trigger( 'click' );
+		}
+
+		function choiceLabels( wrapper ) {
+			return wrapper.findAll( '.cdx-menu-item' ).map( ( item ) => item.text() );
+		}
+
+		async function pick( wrapper, label ) {
+			await openCopyMenu( wrapper );
+			await wrapper.findAll( '.cdx-menu-item' ).find( ( item ) => item.text() === label ).trigger( 'click' );
+			await flushPromises();
+		}
+
+		it( 'is offered once the file is on the wiki', () => {
+			expect( copyMenu( row( { status: 'done', uploadedName: 'Photo.jpg' } ) ).exists() ).toBe( true );
+		} );
+
+		it( 'is all a file on the wiki offers', () => {
+			const actions = row( { status: 'done', uploadedName: 'Photo.jpg' } ).findAll( '.ext-sbu-row__action' );
+
+			expect( actions.map( ( action ) => action.classes( 'ext-sbu-row__copy' ) ) ).toEqual( [ true ] );
+		} );
+
+		it( 'is not offered while the file is not on the wiki', () => {
+			expect( copyMenu( row( { status: 'uploading' } ) ).exists() ).toBe( false );
+			expect( copyMenu( row( { status: 'failed' } ) ).exists() ).toBe( false );
+		} );
+
+		it( 'names the file it copies, as its button shows only an icon', () => {
+			const wrapper = row( { status: 'done', uploadedName: 'Photo.jpg' } );
+
+			expect( copyMenu( wrapper ).find( 'button' ).attributes( 'aria-label' ) )
+				.toBe( 'simplebatchupload-action-copy(Photo.jpg)' );
+		} );
+
+		it( 'offers no thumbnail of a file the wiki cannot preview', async () => {
+			const wrapper = row( { status: 'done', uploadedName: 'Notes.odt', previewable: false } );
+
+			await openCopyMenu( wrapper );
+
+			expect( choiceLabels( wrapper ) ).not.toContain( 'simplebatchupload-copy-as-thumbnail' );
+		} );
+
+		it( 'copies what is picked, under the name the wiki holds the file under', async () => {
+			const clipboard = fakeClipboard();
+			const wrapper = row( { name: 'pond_1.jpg', status: 'done', uploadedName: 'Pond 1.jpg', previewable: true } );
+
+			await pick( wrapper, 'simplebatchupload-copy-as-thumbnail' );
+
+			expect( clipboard ).toEqual( [ '[[File:Pond 1.jpg|thumb]]' ] );
+		} );
+
 	} );
 } );

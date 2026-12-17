@@ -9,6 +9,8 @@
 * Fixed some counts in the upload interface ignoring the interface language's digits and digit grouping
 * Fixed "Server communication failed" being shown for uploads the server did answer: a failed upload now names the
   HTTP error, or says the response was unexpected
+* Added a copy menu to each uploaded file, for its name, a thumbnail or a wiki link, and **Copy as gallery** for the
+  uploaded files the wiki can preview
 
 ### SimpleBatchUpload 4.0.1
 

@@ -36,7 +36,7 @@ function createTitleStub( fileName ) {
 	return {
 		getUrl: () => '/index.php/File:' + normalised.replace( / /g, '_' ),
 		getPrefixedText: () => 'File:' + normalised,
-		getMain: () => normalised
+		getMainText: () => normalised
 	};
 }
 
@@ -52,6 +52,8 @@ function createMwMock() {
 		now: vi.fn( () => 0 ),
 
 		msg: vi.fn( ( key, ...params ) => formatMessage( key, params ) ),
+
+		notify: vi.fn(),
 
 		message: vi.fn( ( key, ...params ) => ( {
 			text: () => formatMessage( key, params ),

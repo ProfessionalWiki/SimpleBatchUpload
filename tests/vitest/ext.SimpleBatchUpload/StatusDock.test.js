@@ -1,6 +1,7 @@
 'use strict';
 
-const { mount } = require( '@vue/test-utils' );
+const { mount, flushPromises } = require( '@vue/test-utils' );
+const { fakeClipboard, forgetClipboard } = require( '../fakeClipboard.js' );
 const { writeNumbersInPersian } = require( '../persianDigits.js' );
 
 let StatusDock;
@@ -376,5 +377,111 @@ describe( 'how far the batch has got', () => {
 		const wrapper = dock( { counts: { total: 10, done: 5, queued: 5 } } );
 
 		expect( wrapper.find( '.ext-sbu-dock__stopped' ).exists() ).toBe( false );
+	} );
+} );
+
+describe( 'copying the uploaded files as a gallery', () => {
+	afterEach( forgetClipboard );
+
+	function action( wrapper ) {
+		return wrapper.find( '.ext-sbu-dock__action' );
+	}
+
+	it( 'is offered once nothing is left to upload', () => {
+		const wrapper = dock( { counts: { total: 2, done: 2 }, galleryNames: [ 'A.jpg', 'B.jpg' ] } );
+
+		expect( action( wrapper ).text() ).toBe( 'simplebatchupload-dock-copy-gallery' );
+	} );
+
+	it( 'is drawn quietly, as copying is not the next step of the batch', () => {
+		const wrapper = dock( { counts: { total: 2, done: 2 }, galleryNames: [ 'A.jpg', 'B.jpg' ] } );
+
+		expect( action( wrapper ).classes() ).not.toContain( 'cdx-button--weight-primary' );
+	} );
+
+	it( 'is not offered for a single file, which its own row copies', () => {
+		const wrapper = dock( { counts: { total: 2, done: 2 }, galleryNames: [ 'A.jpg' ] } );
+
+		expect( action( wrapper ).exists() ).toBe( false );
+	} );
+
+	it( 'gives way to Upload while files wait for it', () => {
+		const wrapper = dock( { counts: { total: 3, done: 2, queued: 1 }, galleryNames: [ 'A.jpg', 'B.jpg' ] } );
+
+		expect( action( wrapper ).text() ).toBe( 'simplebatchupload-dock-upload' );
+	} );
+
+	it( 'is not offered while a pause waits for the files still uploading', () => {
+		const wrapper = dock( {
+			counts: { total: 3, done: 2, uploading: 1 },
+			phase: 'pausing',
+			galleryNames: [ 'A.jpg', 'B.jpg' ]
+		} );
+
+		expect( action( wrapper ).exists() ).toBe( false );
+	} );
+
+	it( 'copies a gallery of the files when pressed', async () => {
+		const clipboard = fakeClipboard();
+		const wrapper = dock( { counts: { total: 2, done: 2 }, galleryNames: [ 'A.jpg', 'B.jpg' ] } );
+
+		await action( wrapper ).trigger( 'click' );
+		await flushPromises();
+
+		expect( clipboard ).toEqual( [ '<gallery>\nFile:A.jpg\nFile:B.jpg\n</gallery>' ] );
+	} );
+
+	it( 'hands keyboard focus to the dock when Pause turns into it, as copying is no step of the batch', async () => {
+		const wrapper = dock( {
+			counts: { total: 2, done: 1, uploading: 1 },
+			phase: 'uploading',
+			galleryNames: [ 'A.jpg' ]
+		} );
+		document.body.appendChild( wrapper.element );
+
+		action( wrapper ).element.focus();
+		await wrapper.setProps( {
+			counts: countsOf( { total: 2, done: 2 } ),
+			phase: 'idle',
+			galleryNames: [ 'A.jpg', 'B.jpg' ]
+		} );
+		await wrapper.vm.$nextTick();
+
+		expect( document.activeElement ).toBe( wrapper.element );
+
+		wrapper.element.remove();
+	} );
+
+	it( 'does not take a press meant for it as Upload when files arrive straight before', async () => {
+		// A dropped folder is read after the drop, and its files can arrive
+		// just as the pointer reaches the button.
+		vi.useFakeTimers();
+		const wrapper = dock( { counts: { total: 2, done: 2 }, galleryNames: [ 'A.jpg', 'B.jpg' ] } );
+
+		vi.advanceTimersByTime( 5000 );
+		await wrapper.setProps( { counts: countsOf( { total: 4, done: 2, queued: 2 } ) } );
+		await action( wrapper ).trigger( 'click' );
+
+		expect( wrapper.emitted( 'start' ) ).toBeUndefined();
+	} );
+
+	it( 'does not take a press meant for Pause straight before the batch ended', async () => {
+		vi.useFakeTimers();
+		const clipboard = fakeClipboard();
+		const wrapper = dock( {
+			counts: { total: 2, done: 1, uploading: 1 },
+			phase: 'uploading',
+			galleryNames: [ 'A.jpg' ]
+		} );
+
+		await wrapper.setProps( {
+			counts: countsOf( { total: 2, done: 2 } ),
+			phase: 'idle',
+			galleryNames: [ 'A.jpg', 'B.jpg' ]
+		} );
+		await action( wrapper ).trigger( 'click' );
+		await flushPromises();
+
+		expect( clipboard ).toEqual( [] );
 	} );
 } );
