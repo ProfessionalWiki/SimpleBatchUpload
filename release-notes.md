@@ -1,6 +1,8 @@
 ## Release Notes
 
-### Unreleased
+### SimpleBatchUpload 4.1.0
+
+Released on December 17, 2026.
 
 * The file page text now starts with `MediaWiki:Upload-default-description` when no template is given, as the summary
   on `Special:Upload` does
