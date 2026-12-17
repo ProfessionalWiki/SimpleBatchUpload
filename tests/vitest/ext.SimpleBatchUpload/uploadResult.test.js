@@ -1,7 +1,8 @@
 const {
 	classifyUploadResponse,
 	describeWarnings,
-	filePageUrl
+	filePageUrl,
+	fileNameOnWiki
 } = require( '../../../res/ext.SimpleBatchUpload/uploadResult.js' );
 
 describe( 'classifyUploadResponse', () => {
@@ -43,6 +44,29 @@ describe( 'classifyUploadResponse', () => {
 		expect( outcome.info ).toBe( 'This file did not pass file verification.' );
 	} );
 
+	it( 'says the wiki can preview a stored file it gave a size', () => {
+		const outcome = classifyUploadResponse( {
+			upload: { result: 'Success', filename: 'A.png', imageinfo: { width: 640, height: 480 } }
+		} );
+
+		expect( outcome.previewable ).toBe( true );
+	} );
+
+	it( 'says the wiki cannot preview a stored file it gave no width', () => {
+		// What no media handler can draw, such as a word processor document.
+		const outcome = classifyUploadResponse( {
+			upload: { result: 'Success', filename: 'Notes.docx', imageinfo: { width: 0, height: 0 } }
+		} );
+
+		expect( outcome.previewable ).toBe( false );
+	} );
+
+	it( 'leaves open whether the wiki can preview a file it says nothing about', () => {
+		const outcome = classifyUploadResponse( { upload: { result: 'Success', filename: 'A.png' } } );
+
+		expect( outcome.previewable ).toBeNull();
+	} );
+
 	it( 'treats an answer it cannot interpret as an error', () => {
 		expect( classifyUploadResponse( {} ).status ).toBe( 'error' );
 	} );
@@ -62,6 +86,16 @@ describe( 'filePageUrl', () => {
 		mw.Title.newFromFileName.mockReturnValue( null );
 
 		expect( filePageUrl( '<<<' ) ).toBeNull();
+	} );
+} );
+
+describe( 'fileNameOnWiki', () => {
+	it( 'gives the name as the wiki shows it, with spaces for the underscores the API answers with', () => {
+		expect( fileNameOnWiki( 'Pond_survey_01.jpg' ) ).toBe( 'Pond survey 01.jpg' );
+	} );
+
+	it( 'keeps the name as given when it cannot be turned into a title', () => {
+		expect( fileNameOnWiki( 'No extension' ) ).toBe( 'No extension' );
 	} );
 } );
 

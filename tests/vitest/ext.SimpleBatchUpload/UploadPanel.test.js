@@ -87,6 +87,7 @@ function batchHolding( rows, extra ) {
 		renamedRows: [],
 		textLooksLikeDirective: false,
 		remaining: '',
+		galleryNames: [],
 		setDescription: ( text ) => asked.push( [ 'setDescription', text ] ),
 		setComment: ( text ) => asked.push( [ 'setComment', text ] ),
 		license: null,
@@ -743,6 +744,15 @@ describe( 'what the dock is told', () => {
 
 		expect( text ).toContain( 'About 9 minutes left.' );
 		expect( text ).toContain( 'simplebatchupload-rate-limit-paused' );
+	} );
+
+	it( 'passes on the files the batch can put in a gallery', () => {
+		const batch = batchHolding( [ { status: 'done' }, { status: 'done' } ], {
+			galleryNames: [ 'File0.png', 'File1.png' ]
+		} );
+
+		expect( panelFor( batch ).find( '.ext-sbu-dock__action' ).text() )
+			.toBe( 'simplebatchupload-dock-copy-gallery' );
 	} );
 } );
 

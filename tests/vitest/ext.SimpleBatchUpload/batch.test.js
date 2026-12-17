@@ -30,6 +30,15 @@ function stored( filename ) {
 	return { upload: { result: 'Success', filename: filename } };
 }
 
+/**
+ * @param {string} filename
+ * @param {number} width What the wiki measured, 0 for a file it cannot preview
+ * @return {Object}
+ */
+function storedAs( filename, width ) {
+	return { upload: { result: 'Success', filename: filename, imageinfo: { width: width } } };
+}
+
 function alreadyThere( filename ) {
 	return {
 		upload: {
@@ -1935,5 +1944,99 @@ describe( 'what the batch says about itself', () => {
 		batch.start();
 
 		expect( batch.state.phase ).toBe( 'idle' );
+	} );
+} );
+
+describe( 'what can be copied of the files on the wiki', () => {
+	function documentNamed( name ) {
+		return {
+			file: new File( [ new Uint8Array( 8 ) ], name, { type: 'application/vnd.oasis.opendocument.text' } ),
+			path: ''
+		};
+	}
+
+	it( 'keeps the name the wiki holds an uploaded file under', async () => {
+		const batch = batchAgainst( { 'pond_1.jpg': storedAs( 'Pond_1.jpg', 640 ) } );
+
+		batch.addFiles( dropped( [ 'pond_1.jpg' ] ) );
+		await uploadEverything( batch );
+
+		expect( batch.rows[ 0 ].uploadedName ).toBe( 'Pond 1.jpg' );
+	} );
+
+	it( 'takes the wiki\'s word over the file type on whether it can preview a file', async () => {
+		const batch = batchAgainst( {
+			'Sheet.odt': storedAs( 'Sheet.odt', 1275 ),
+			'Photo.jpg': storedAs( 'Photo.jpg', 0 )
+		} );
+
+		batch.addFiles( [ documentNamed( 'Sheet.odt' ) ].concat( dropped( [ 'Photo.jpg' ] ) ) );
+		await uploadEverything( batch );
+
+		expect( batch.rows.map( ( row ) => row.previewable ) ).toEqual( [ true, false ] );
+	} );
+
+	it( 'judges a file the wiki already held unchanged by its type, as the wiki says nothing of it', async () => {
+		const unchanged = refused( 'fileexists-no-change', 'The upload is an exact duplicate.' );
+		const batch = batchAgainst( { 'A.jpg': unchanged, 'Notes.odt': unchanged } );
+
+		batch.addFiles( dropped( [ 'A.jpg' ] ).concat( documentNamed( 'Notes.odt' ) ) );
+		await uploadEverything( batch );
+
+		expect( batch.rows.map( ( row ) => row.previewable ) ).toEqual( [ true, false ] );
+	} );
+
+	it( 'offers the uploaded files as a gallery in the order they are listed, not finished', async () => {
+		const late = deferred();
+		const batch = batchAgainst( {
+			'B.jpg': () => late.promise.then( () => storedAs( 'B.jpg', 640 ) ),
+			'A.jpg': storedAs( 'A.jpg', 640 ),
+			'C.jpg': storedAs( 'C.jpg', 640 )
+		} );
+
+		batch.addFiles( dropped( [ 'B.jpg', 'A.jpg', 'C.jpg' ] ) );
+		batch.start();
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 0 );
+		} );
+		late.resolve();
+		await settled( batch );
+
+		expect( batch.galleryNames ).toEqual( [ 'B.jpg', 'A.jpg', 'C.jpg' ] );
+	} );
+
+	it( 'leaves files the wiki cannot preview out of the gallery', async () => {
+		const batch = batchAgainst( {
+			'A.jpg': storedAs( 'A.jpg', 640 ),
+			'Notes.odt': storedAs( 'Notes.odt', 0 ),
+			'C.jpg': storedAs( 'C.jpg', 640 )
+		} );
+
+		batch.addFiles( dropped( [ 'A.jpg' ] ).concat( documentNamed( 'Notes.odt' ), dropped( [ 'C.jpg' ] ) ) );
+		await uploadEverything( batch );
+
+		expect( batch.galleryNames ).toEqual( [ 'A.jpg', 'C.jpg' ] );
+	} );
+
+	it( 'offers a file for the gallery under the name the wiki holds it under', async () => {
+		const batch = batchAgainst( { 'pond_1.jpg': storedAs( 'Pond_1.jpg', 640 ) } );
+
+		batch.addFiles( dropped( [ 'pond_1.jpg' ] ) );
+		await uploadEverything( batch );
+
+		expect( batch.galleryNames ).toEqual( [ 'Pond 1.jpg' ] );
+	} );
+
+	it( 'lists a file uploaded again once in the gallery, where it was first listed', async () => {
+		// Uploaded over itself, as after Replace: rows are never taken out, and
+		// a gallery shows every line it is given.
+		const batch = batchAgainst( { 'A.jpg': storedAs( 'A.jpg', 640 ), 'B.jpg': storedAs( 'B.jpg', 640 ) } );
+
+		batch.addFiles( dropped( [ 'A.jpg', 'B.jpg' ] ) );
+		await uploadEverything( batch );
+		batch.addFiles( dropped( [ 'A.jpg' ] ) );
+		await uploadEverything( batch );
+
+		expect( batch.galleryNames ).toEqual( [ 'A.jpg', 'B.jpg' ] );
 	} );
 } );

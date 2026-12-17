@@ -277,6 +277,7 @@
 				:stopped-by-limit="batch.state.stoppedByLimit"
 				:filtered="filter === 'on-hold'"
 				:remaining="batch.remaining"
+				:gallery-names="batch.galleryNames"
 				@start="upload"
 				@pause="pause"
 				@toggle-filter="toggleFilter( 'on-hold' )"
