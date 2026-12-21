@@ -53,9 +53,9 @@
 	"simplebatchupload-dock-uploading": "$2 وچوں $1 اپ لوڈ تھیندیاں پئیاں ہن",
 	"simplebatchupload-drop-truncated": "جیڑھا تساں سٹیا اوندا کجھ چھوڑ ݙتا ڳیا: ایہ بیچ ودھ توں ودھ {{PLURAL:$1|$1 فائل|$1 فائلاں}} رکھیندا ہے۔",
 	"simplebatchupload-error-rename-pattern": "ایہ ہک درست باقاعدہ اظہار کائنی۔",
-	"simplebatchupload-estimate-minutes": "ایں وکی دی اپ لوڈ ریٹ حد تے لڳ بھڳ $1 {{PLURAL:$1|منٹ|منٹ}} باقی ہن۔",
+	"simplebatchupload-estimate-minutes": "ایں وکی دی اپ لوڈ ریٹ حد تے لڳ بھڳ $1 {{PLURAL:$1|منٹ}} باقی ہن۔",
 	"simplebatchupload-estimate-under-a-minute": "ایں وکی دی اپ لوڈ ریٹ حد تے ہک منٹ توں گھٹ باقی ہے۔",
-	"simplebatchupload-group-clash": "{{PLURAL:$1|$1 ناں|$1 ناں}} ہک توں ودھ فائل ولوں ورتے ویندن",
+	"simplebatchupload-group-clash": "{{PLURAL:$1|$1 ناں}} ہک توں ودھ فائل ولوں ورتے ویندن",
 	"simplebatchupload-group-held": "ایں وکی تے {{PLURAL:$1|$1 فائل پہلے توں موجود ہے|$1 فائلاں پہلے توں موجود ہن}}",
 	"simplebatchupload-group-replace-all": "سارے $1 بدلو",
 	"simplebatchupload-group-skip-all": "اِنہاں ساریاں کوں چھوڑو",
@@ -88,5 +88,5 @@
 	"simplebatchupload-warning-duplicate": "موجود {{PLURAL:$2|فائل|فائلاں}} $1 دی نقل۔",
 	"simplebatchupload-warning-exists": "موجود فائل $1 تے اُتے لکھ ݙتا۔",
 	"simplebatchupload-warning-no-change": "ہوبہو مواد نال پہلے ای وکی تے موجود ہے۔",
-	"simplebatchupload-warning-other": "سرور {{PLURAL:$2|انتباہ|انتباہ}}: $1۔"
+	"simplebatchupload-warning-other": "سرور {{PLURAL:$2|انتباہ}}: $1۔"
 }

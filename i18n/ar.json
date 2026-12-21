@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Meno25",
+			"Micharalo",
 			"Rana Shehahata"
 		]
 	},
@@ -9,6 +10,9 @@
 	"simplebatchupload-buttonlabel": "حدد الملفات",
 	"simplebatchupload-comment": "تم التحميل باستخدام [[mw:Special:MyLanguage/Extension:SimpleBatchUpload|SimpleBatchUpload]]",
 	"simplebatchupload-desc": "يسمح بتحميل دفعة بسيطة من الملفات",
+	"simplebatchupload-details-done": "نفذ",
+	"simplebatchupload-details-no-comment": "لا شيء",
+	"simplebatchupload-details-no-license": "لا شيء",
 	"simplebatchupload-dock-show-all": "عرض الكل $1",
 	"simplebatchupload-dock-uploaded": "$1 تم تحميل",
 	"simplebatchupload-rename-show-only": "اظهر هذة فقط$1",
